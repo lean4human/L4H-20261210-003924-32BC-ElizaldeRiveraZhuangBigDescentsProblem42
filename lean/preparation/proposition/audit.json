@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Section 1 of the paper defines S₀ as the singleton containing the empty permutation. The target admits all natural n, including zero, and the domain of forbidden sets is independent of n.",
+      "clause": "source-domain",
+      "conclusion": "The existential conclusion supplies Q ∈ ERZ42Bases and equates ERZ42Frequency P n k with ERZ42Coefficient Q n k for every natural n and k.",
+      "definitions": "The frozen set S₃ is exactly {123,132,213,231,312,321}; ERZ42Patterns contains these six lists and ERZ42Bases filters its powerset by cardinality at least three.",
+      "dependencies": "The correspondence is implemented by problem42_distribution_set in the fixed DistributionAssembly declaration at lines 215–222 of the pinned revision.",
+      "hypotheses": "The Lean premise p.Perm (List.range' 1 3) enforces the same distinct rank domain for every forbidden pattern, and the finite representative Q is required to have exactly the same set coercion as P.",
+      "nonvacuity": "Every eligible finite basis is represented by the six-pattern powerset, and the fixed theorem's set-to-finset reduction is the exact construction used by the solution.",
+      "quantifiers": "The paper and frozen statement quantify over every pattern set Π ⊆ S₃ with |Π| ≥ 3 and then over every n,k ≥ 0; Lean uses P : Set (List ℕ), the permutation-membership premise, 3 ≤ P.ncard, and ∀ n k : ℕ.",
+      "scope_and_credit": "This is the authors' open Problem 4.2, with its formal coefficient theorem credited separately to the pinned TrureTuring declaration and not presented as an original paper proof.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The inequalities use 1 ≤ i < n for the adjacent statistic, and the empty and singleton permutations have no adjacent pair and hence zero big descents.",
+      "clause": "big-descent-statistic",
+      "conclusion": "ERZ42Frequency is therefore the exact cardinality b_{n,k}(Π) described in the source, with k recording adjacent big descents in the same direction.",
+      "definitions": "ERZ42Occurs assigns increasing values to the ranks and requires the mapped pattern to be a Sublist, which is the classical subsequence-relative-order definition. The pair predicate pair.2 + 1 < pair.1 is a drop of at least two.",
+      "dependencies": "Solution.lean uses the fixed theorem’s fibre equality and unfolds NonnestingDefs.Occurs, NonnestingDefs.letters, and ArrowWilfDefs.Contains to transfer occurrence to ERZ42Occurs.",
+      "hypotheses": "The rank values are strictly increasing on the ranks 1 through the pattern maximum, every rank value lies in the word, and the permutation conjunct is w.Perm (List.range' 1 n).",
+      "nonvacuity": "The occurrence predicate is applied only to the source-domain patterns guaranteed by the theorem premise, so its rank assignment is meaningful for every counted forbidden pattern.",
+      "quantifiers": "For every natural n and k, the frequency fibre consists of words permuting the length-n rank list, avoiding each pattern in P, and having exactly k adjacent big descents.",
+      "scope_and_credit": "Section 1 of the paper gives classical avoidance and Section 1.2 defines bdes as the count of adjacent strict drops exceeding one. The pinned theorem establishes the coefficient equality.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The finite table handles n=0,1,2,3,4 and zero for larger n, while the fallback handles n≤1 separately, preserving every displayed source boundary.",
+      "clause": "four-coefficient-cases",
+      "conclusion": "ERZ42Coefficient is definitionally reduced in Solution.lean to problem42Coefficient in each of the four fixed source cases.",
+      "definitions": "ERZ42FiniteCoefficient gives the displayed table, with separate absence indicators at n = 3 and paired absence tests at n = 4. ERZ42LayeredCoefficient sums C over the value-complemented basis and gates on k = 0. ERZ42SkewCoefficient gives C on the original basis, and ERZ42RemainingCoefficient gives δ_k at n ≤ 1 and 2δ_k + (n−2)[k=1] at n ≥ 2.",
+      "dependencies": "DistributionAssembly.problem42Coefficient implements the F, L, C and R dispatch, and problem42_distribution_set gives its equality to the frequency. The archived DistributionAssembly.lean file has SHA-256 332fd0aaad7908faf6b9bce1ed72b15bd745d2770e2b87a944f4e889baf4520e.",
+      "hypotheses": "The branch tests are exactly 123 and 321, then 231 and 312, then 132 and 213, with the same absence and membership conditions as the frozen formula.",
+      "nonvacuity": "The branch conditions partition the eligible six-pattern bases in the fixed theorem's Problem42Case, so the coefficient equality is tested for every possible basis rather than only selected examples.",
+      "quantifiers": "The priority order is finite branch first, layered branch second, skew branch third, and remaining branch last, for every eligible Q and every n,k.",
+      "scope_and_credit": "The four-case formula is a formal result from TrureTuring revision b253d330cf4d798996da941c53ba792e34f46e40, cited as prior solution while the registered source remains an open question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first-part Option.none has edge zero, later parts carry some j, and the finite length range includes m=0, matching the empty composition and n=0 cases.",
+      "clause": "recurrence",
+      "conclusion": "ERZ42WeightedCoefficient subtracts j from N and e(s,j) from K after imposing j ≤ N and e(s,j) ≤ K. The guards keep both differences nonnegative. Summing over the inclusive allowed range of m with initial previous part none gives the displayed C(P,n,k).",
+      "definitions": "ERZ42Edge returns zero for the first part and one exactly when adjacent positive parts sum to at least three. ERZ42Choices filters by edge ≤ k, and the empty list returns one exactly at n=0 and k=0.",
+      "dependencies": "The pinned assembly invokes caseC_frequency_eq_coefficient and caseL_frequency_eq_coefficient. Solution.lean uses the assembled equality and reduces the corresponding coefficient definitions.",
+      "hypotheses": "ERZ42PartBound implements the 312 and 231 position restrictions, the 123 bound of two, and the unrestricted bound n. ERZ42Lengths uses min(n,2) precisely when 321 is forbidden in the skew coefficient.",
+      "nonvacuity": "Every sum is over a finite interval or finite length range, and the source theorem supplies the combinatorial interpretation for all eligible pattern flags.",
+      "quantifiers": "For every m in the permitted range and every natural n,k, the recurrence sums positive part sizes j up to min(bound,n) and subtracts the edge contribution from the remaining score.",
+      "scope_and_credit": "The recurrence is checked as part of the pinned formal theorem, with no claim that the Lean implementation independently reproves the paper's original open question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The finite and remaining coefficients return δ_k at n = 0. In C the only length is m = 0 and the empty W clause returns δ_k. The layered sum at n = 0 has only j = 0 and its k = 0 gate yields the same value.",
+      "clause": "boundary-convention",
+      "conclusion": "ERZ42Frequency P 0 k counts exactly the empty list when k = 0 and counts zero otherwise, which is the stated convention b_{0,0}(Π)=1 and b_{0,k}(Π)=0 for k>0.",
+      "definitions": "The unique permutation of the length-zero rank list is the empty list. An empty list has no length-three subsequence and its consecutivePairs list is empty.",
+      "dependencies": "Target.lean defines the fibre via List.range' 1 n and consecutivePairs, and the pinned assembly’s problem42Coefficient_small at lines 209–212 gives δ_k for every eligible basis at n ≤ 1.",
+      "hypotheses": "Every forbidden member is a permutation of 1,2,3 by the domain premise. Therefore the empty word avoids every member and the zero-length case is allowed for every eligible basis.",
+      "nonvacuity": "The empty list satisfies the permutation and avoidance conditions and contributes a genuine element to the fibre at k = 0 for any eligible P, for example {123,132,213}.",
+      "quantifiers": "For every eligible forbidden set and every k ≥ 0, the length-zero fibre is a singleton when k = 0 and is empty when k > 0.",
+      "scope_and_credit": "The convention S₀ = {ε} is explicitly stated in Section 1 of the paper and in the frozen README assumptions. The fixed TrureTuring coefficient theorem includes this case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The proof's hfrequency n k is unrestricted, so the fixed theorem covers empty length, arbitrary length, and every big-descent count without dropping edge cases.",
+      "clause": "proof-obligation",
+      "conclusion": "The proposed positive proof has the same target digest as the frozen Target.lean and the solution digest is 6b43f9c9473fc342dacb9316edfb685457cdf9e39dd8d1dcaaac2a1832719129.",
+      "definitions": "The proof invokes problem42_distribution_set, transfers the source occurrence predicate, and simplifies ERZ42Coefficient against problem42Coefficient in the same F/L/C/R order.",
+      "dependencies": "Solution.lean imports Target and the pinned DistributionAssembly module. It uses the assembled frequency equality and definitional correspondence in all four coefficient branches.",
+      "hypotheses": "The fixed declaration problem42_distribution_set at DistributionAssembly.lean lines 215–223 assumes each pattern permutes the three ranks and the set has cardinality at least three.",
+      "nonvacuity": "The fixed theorem provides Q with exactly the same forbidden set as P and its coefficient equality for every n and k. The target includes, for example, the basis {123,132,213}.",
+      "quantifiers": "Solution.lean introduces wishpool_solution : wishpool_target_prop, proves the positive equality for all P,n,k, and does not switch to a negation or a restricted subcase.",
+      "scope_and_credit": "The frozen target states the positive coefficient equality answering the paper’s Problem 4.2. Solution.lean uses the fixed TrureTuring theorem and pins its full commit on the first line.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "e0aaabcac726de6e4a402dc7ad05ae39d6552bd8192062b0bc29b4188deee5e7",
+  "repository": "lean4human/L4H-20261210-003924-32BC-ElizaldeRiveraZhuangBigDescentsProblem42",
+  "reviewer_operation": "site-review-7F-IC_rn0ewhC_07UPn0OQrBTC0_1bCYd-vuhf6Zs3g",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Problem 4.2 asks for the complete bdes distribution for every subset of the six classical length-three patterns with at least three members. The frozen README fixes the permutation domain, classical avoidance, the adjacent-drop statistic, the four ordered coefficient branches and their W/C recurrence, the empty permutation convention, and the equality to prove. The frozen target preserves the same forbidden set through Q, and quantifies over all natural lengths and counts. These coefficients determine the full distribution requested in Problem 4.2. Problems 4.1 and 4.3 are separately numbered questions. The paper poses the question, and the pinned TrureTuring declaration supplies the coefficient formula and theorem.",
+  "source_digest": "437dfa684e41e5dcc77cb75125e11a78c231eb1d9a5d122a42825904630a385a",
+  "target_id": "proposition"
+}
