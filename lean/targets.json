@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-003924-32BC-ElizaldeRiveraZhuangBigDescentsProblem42",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For each set $\\Pi\\subseteq S_3=\\{123,132,213,231,312,321\\}$ with $|\\Pi|\\ge3$, let $S_n(\\Pi)$ be the permutations of $\\{1,\\ldots,n\\}$ avoiding every member of $\\Pi$ as a classical pattern. For $\\pi=\\pi_1\\cdots\\pi_n$, let\n$$\\operatorname{bdes}(\\pi)=|\\{i:1\\le i<n,\\ \\pi_i>\\pi_{i+1}+1\\}|.$$\nDetermine the full distribution $b_{n,k}(\\Pi)=|\\{\\pi\\in S_n(\\Pi):\\operatorname{bdes}(\\pi)=k\\}|$ for every $n,k\\ge0$.\n\nThe Lean target verifies the following explicit coefficient formula from the fixed TrureTuring solution. Write $[A]$ for the indicator of a condition $A$ and $\\delta_k=[k=0]$. Apply the four cases in the order given.\n\n1. If $123,321\\in\\Pi$, the coefficient is $\\delta_k$ for $n=0,1$ and $2\\delta_k$ for $n=2$. For $n=3$ it is\n$$\\delta_k([132\\notin\\Pi]+[213\\notin\\Pi])+[k=1]([231\\notin\\Pi]+[312\\notin\\Pi]).$$\nFor $n=4$ it is\n$$\\delta_k[132,213\\notin\\Pi]+[k=1][231,312\\notin\\Pi],$$\nwhere both listed patterns must be absent in each indicator. For $n\\ge5$ it is zero.\n\n2. Otherwise, if $231,312\\in\\Pi$, put $\\bar\\Pi=\\{(4-p_1)(4-p_2)(4-p_3):p_1p_2p_3\\in\\Pi\\}$, using one-line notation for the complemented pattern. The coefficient is $\\delta_k\\sum_{j=0}^n C(\\bar\\Pi,n,j)$, where $C$ is defined below.\n\n3. Otherwise, if $132,213\\in\\Pi$, the coefficient is $C(\\Pi,n,k)$.\n\n4. In every remaining case the coefficient is $\\delta_k$ for $n\\le1$, and $2\\delta_k+(n-2)[k=1]$ for $n\\ge2$.\n\nHere is the recurrence defining $C(P,n,k)$. Let $M=\\min(n,2)$ if $321\\in P$, and $M=n$ otherwise. For each $0\\le m\\le M$ and each position $0\\le i<m$, set the bound $b_i$ equal to $1$ if $(312\\in P\\text{ and }i>0)$ or $(231\\in P\\text{ and }i+1<m)$. In all other positions set $b_i=2$ if $123\\in P$, and $b_i=n$ otherwise. If $s$ denotes the previous part, with $s=\\bot$ when there is no previous part, set $e(\\bot,j)=0$ and $e(s,j)=[s+j\\ge3]$ for a positive previous part. For a list of bounds $B$, define\n$$W((),N,K,s)=[N=0\\text{ and }K=0],$$\n$$W((b,B),N,K,s)=\\sum_{\\substack{1\\le j\\le\\min(b,N)\\\\ e(s,j)\\le K}}W(B,N-j,K-e(s,j),j).$$\nThen\n$$C(P,n,k)=\\sum_{m=0}^{M}W((b_0,\\ldots,b_{m-1}),n,k,\\bot).$$\nProve that these coefficients equal $b_{n,k}(\\Pi)$ for all eligible $\\Pi,n,k$.",
+          "title": "Elizalde–Rivera–Zhuang Problem 4.2 on big descents for at least three length-three patterns",
+          "value": "The coefficients refine the classical enumeration of simultaneous pattern avoiders. The four-case formula determines the bivariate generating series at every length and big-descent count for all forbidden subsets of S₃ of size at least three."
+        },
+        "zh": {
+          "statement": "对于每个满足 $|\\Pi|\\ge3$ 的模式集合 $\\Pi\\subseteq S_3=\\{123,132,213,231,312,321\\}$，令 $S_n(\\Pi)$ 为 $\\{1,\\ldots,n\\}$ 的所有同时避免 $\\Pi$ 中每个经典模式的排列。对 $\\pi=\\pi_1\\cdots\\pi_n$，定义大下降数\n$$\\operatorname{bdes}(\\pi)=|\\{i:1\\le i<n,\\ \\pi_i>\\pi_{i+1}+1\\}|.$$\n求出每个 $n,k\\ge0$ 的完整分布 $b_{n,k}(\\Pi)=|\\{\\pi\\in S_n(\\Pi):\\operatorname{bdes}(\\pi)=k\\}|$。\n\nLean 目标验证固定 TrureTuring 解答中的如下显式系数公式。以 $[A]$ 表示条件 $A$ 的示性函数，记 $\\delta_k=[k=0]$。依次判断以下四种情况。\n\n1. 若 $123,321\\in\\Pi$，则 $n=0,1$ 时系数为 $\\delta_k$，$n=2$ 时为 $2\\delta_k$。当 $n=3$ 时，系数为\n$$\\delta_k([132\\notin\\Pi]+[213\\notin\\Pi])+[k=1]([231\\notin\\Pi]+[312\\notin\\Pi]).$$\n当 $n=4$ 时，系数为\n$$\\delta_k[132,213\\notin\\Pi]+[k=1][231,312\\notin\\Pi],$$\n其中每个示性函数内所列的两个模式均须不属于 $\\Pi$。当 $n\\ge5$ 时，系数为零。\n\n2. 若不满足第一种情况且 $231,312\\in\\Pi$，记补模式集合为 $\\bar\\Pi=\\{(4-p_1)(4-p_2)(4-p_3):p_1p_2p_3\\in\\Pi\\}$，其中补模式用一行记法表示。系数为 $\\delta_k\\sum_{j=0}^n C(\\bar\\Pi,n,j)$，函数 $C$ 定义如下。\n\n3. 若不满足前两种情况且 $132,213\\in\\Pi$，则系数为 $C(\\Pi,n,k)$。\n\n4. 其余情况，当 $n\\le1$ 时系数为 $\\delta_k$，当 $n\\ge2$ 时为 $2\\delta_k+(n-2)[k=1]$。\n\n下面给出 $C(P,n,k)$ 的递推式。若 $321\\in P$，令 $M=\\min(n,2)$，否则令 $M=n$。对每个 $0\\le m\\le M$ 以及每个位置 $0\\le i<m$，当 $(312\\in P\\text{ 且 }i>0)$ 或 $(231\\in P\\text{ 且 }i+1<m)$ 成立时，令上界 $b_i=1$。其余位置若 $123\\in P$ 则令 $b_i=2$，否则令 $b_i=n$。以 $s$ 表示前一部件，无前一部件时记为 $s=\\bot$。定义 $e(\\bot,j)=0$，若前一部件为正整数，则 $e(s,j)=[s+j\\ge3]$。对上界列表 $B$ 定义\n$$W((),N,K,s)=[N=0\\text{ 且 }K=0],$$\n$$W((b,B),N,K,s)=\\sum_{\\substack{1\\le j\\le\\min(b,N)\\\\ e(s,j)\\le K}}W(B,N-j,K-e(s,j),j).$$\n于是\n$$C(P,n,k)=\\sum_{m=0}^{M}W((b_0,\\ldots,b_{m-1}),n,k,\\bot).$$\n证明这些系数对所有符合条件的 $\\Pi,n,k$ 均等于 $b_{n,k}(\\Pi)$。",
+          "title": "Elizalde–Rivera–Zhuang 问题 4.2：至少三个长度三禁用模式下的大下降数分布",
+          "value": "这些系数细化了同时避免多个经典模式的排列计数。四种情况的公式确定了所有至少三个长度三禁用模式的集合在每个长度及大下降次数上的二元生成函数系数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Sergi Elizalde",
+          "Johnny Rivera, Jr.",
+          "Yan Zhuang"
+        ],
+        "locator": "arXiv:2408.15111v2, §4.1, Problem 4.2, printed and PDF p. 27.",
+        "path": "README.md",
+        "prior_credit": "Elizalde, Rivera and Zhuang posed Problem 4.2 after obtaining distributions for all singleton and two-pattern subsets of S₃. The fixed TrureTuring revision b253d330cf4d798996da941c53ba792e34f46e40 supplies the complete coefficient theorem problem42_distribution_set for every eligible basis. The target reproduces this coefficient formula and uses the original pattern domain and big-descent statistic.",
+        "revision": "4d8010bd26bd879d1232246227e886a015d9c44e",
+        "sha256": "437dfa684e41e5dcc77cb75125e11a78c231eb1d9a5d122a42825904630a385a"
+      },
+      "state": "preparing",
+      "target_digest": "82822f847506bd5e08a50c0db6dc79549cf716652fea5308c3b246d939434d64"
+    }
+  }
 }
