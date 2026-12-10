@@ -18,7 +18,24 @@ theorem wishpool_solution : wishpool_target_prop := by
   · simp only [ERZ42Coefficient, problem42Coefficient, problem42Case, hF, if_true] <;> rfl
   by_cases hL : [2, 3, 1] ∈ Q ∧ [3, 1, 2] ∈ Q
   · simp only [ERZ42Coefficient, problem42Coefficient, problem42Case, hF, hL,
-      if_false, if_true] <;> rfl
+      if_false, if_true]
+    -- The two catalogs filter the same ordered list of six patterns.
+    with_unfolding_all
+      change caseLCoefficient (ERZ42PatternList Q) n k =
+        ERZ42LayeredCoefficient (ERZ42PatternList Q) n k
+    by_cases hk : k = 0
+    · simp only [caseLCoefficient, ERZ42LayeredCoefficient, if_pos hk] <;>
+        apply Finset.sum_congr rfl
+      all_goals
+        intro j _
+        let cp := (ERZ42PatternList Q).map (ERZ42Complement 3)
+        with_unfolding_all
+          change caseCCoefficient (cp.contains [3, 2, 1]) (cp.contains [1, 2, 3])
+              (cp.contains [3, 1, 2]) (cp.contains [2, 3, 1]) n j =
+            ERZ42SkewCoefficient (cp.contains [3, 2, 1]) (cp.contains [1, 2, 3])
+              (cp.contains [3, 1, 2]) (cp.contains [2, 3, 1]) n j
+        rfl'
+    · simp only [caseLCoefficient, ERZ42LayeredCoefficient, if_neg hk]
   by_cases hC : [1, 3, 2] ∈ Q ∧ [2, 1, 3] ∈ Q
   · simp only [ERZ42Coefficient, problem42Coefficient, problem42Case, hF, hL, hC,
       if_false, if_true] <;> rfl
