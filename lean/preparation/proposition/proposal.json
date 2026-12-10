@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each set $\\Pi\\subseteq S_3=\\{123,132,213,231,312,321\\}$ with $|\\Pi|\\ge3$, let $S_n(\\Pi)$ be the permutations of $\\{1,\\ldots,n\\}$ avoiding every member of $\\Pi$ as a classical pattern.",
+      "id": "source-domain",
+      "lean_fragment": "  ∀ (P : Set (List ℕ)), (∀ p ∈ P, p.Perm (List.range' 1 3)) → 3 ≤ P.ncard →\n    ∃ Q ∈ ERZ42Bases, (Q : Set (List ℕ)) = P ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $\\pi=\\pi_1\\cdots\\pi_n$, let\n$$\\operatorname{bdes}(\\pi)=|\\{i:1\\le i<n,\\ \\pi_i>\\pi_{i+1}+1\\}|.$$",
+      "id": "big-descent-statistic",
+      "lean_fragment": "noncomputable def ERZ42Frequency (P : Set (List ℕ)) (n k : ℕ) : ℕ :=\n  {w : List ℕ | w.Perm (List.range' 1 n) ∧\n    (∀ p ∈ P, ¬ ERZ42Occurs p w) ∧\n    w.consecutivePairs.countP (fun pair => decide (pair.2 + 1 < pair.1)) = k}.ncard",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean target verifies the following explicit coefficient formula from the fixed TrureTuring solution. Write $[A]$ for the indicator of a condition $A$ and $\\delta_k=[k=0]$. Apply the four cases in the order given.\n\n1. If $123,321\\in\\Pi$, the coefficient is $\\delta_k$ for $n=0,1$ and $2\\delta_k$ for $n=2$. For $n=3$ it is\n$$\\delta_k([132\\notin\\Pi]+[213\\notin\\Pi])+[k=1]([231\\notin\\Pi]+[312\\notin\\Pi]).$$\nFor $n=4$ it is\n$$\\delta_k[132,213\\notin\\Pi]+[k=1][231,312\\notin\\Pi],$$\nwhere both listed patterns must be absent in each indicator. For $n\\ge5$ it is zero.\n\n2. Otherwise, if $231,312\\in\\Pi$, put $\\bar\\Pi=\\{(4-p_1)(4-p_2)(4-p_3):p_1p_2p_3\\in\\Pi\\}$, using one-line notation for the complemented pattern. The coefficient is $\\delta_k\\sum_{j=0}^n C(\\bar\\Pi,n,j)$, where $C$ is defined below.\n\n3. Otherwise, if $132,213\\in\\Pi$, the coefficient is $C(\\Pi,n,k)$.\n\n4. In every remaining case the coefficient is $\\delta_k$ for $n\\le1$, and $2\\delta_k+(n-2)[k=1]$ for $n\\ge2$.",
+      "id": "four-coefficient-cases",
+      "lean_fragment": "def ERZ42Coefficient (P : Finset (List ℕ)) (n k : ℕ) : ℕ :=\n  if [1, 2, 3] ∈ P ∧ [3, 2, 1] ∈ P then ERZ42FiniteCoefficient (P : Set (List ℕ)) n k\n  else if [2, 3, 1] ∈ P ∧ [3, 1, 2] ∈ P then ERZ42LayeredCoefficient (ERZ42PatternList P) n k\n  else if [1, 3, 2] ∈ P ∧ [2, 1, 3] ∈ P then\n    ERZ42SkewCoefficient (decide ([3, 2, 1] ∈ P)) (decide ([1, 2, 3] ∈ P))\n      (decide ([3, 1, 2] ∈ P)) (decide ([2, 3, 1] ∈ P)) n k\n  else ERZ42RemainingCoefficient n k",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here is the recurrence defining $C(P,n,k)$. Let $M=\\min(n,2)$ if $321\\in P$, and $M=n$ otherwise. For each $0\\le m\\le M$ and each position $0\\le i<m$, set the bound $b_i$ equal to $1$ if $(312\\in P\\text{ and }i>0)$ or $(231\\in P\\text{ and }i+1<m)$. In all other positions set $b_i=2$ if $123\\in P$, and $b_i=n$ otherwise. If $s$ denotes the previous part, with $s=\\bot$ when there is no previous part, set $e(\\bot,j)=0$ and $e(s,j)=[s+j\\ge3]$ for a positive previous part. For a list of bounds $B$, define\n$$W((),N,K,s)=[N=0\\text{ and }K=0],$$\n$$W((b,B),N,K,s)=\\sum_{\\substack{1\\le j\\le\\min(b,N)\\\\ e(s,j)\\le K}}W(B,N-j,K-e(s,j),j).$$\nThen\n$$C(P,n,k)=\\sum_{m=0}^{M}W((b_0,\\ldots,b_{m-1}),n,k,\\bot).$$",
+      "id": "recurrence",
+      "lean_fragment": "def ERZ42Edge (prev : Option ℕ) (j : ℕ) : ℕ :=\n  match prev with\n  | none => 0\n  | some i => if 3 ≤ i + j then 1 else 0\n\ndef ERZ42Choices (bound n k : ℕ) (prev : Option ℕ) : Finset ℕ :=\n  (Finset.Icc 1 (min bound n)).filter (fun j => ERZ42Edge prev j ≤ k)\n\n/-- Recurrence for compositions with fixed bounds, remaining length and remaining score. -/\ndef ERZ42WeightedCoefficient : List ℕ → ℕ → ℕ → Option ℕ → ℕ\n  | [], n, k, _ => if n = 0 ∧ k = 0 then 1 else 0\n  | bound :: bounds, n, k, prev =>\n      ∑ j ∈ ERZ42Choices bound n k prev,\n        ERZ42WeightedCoefficient bounds (n - j) (k - ERZ42Edge prev j) (some j)\n\ndef ERZ42PartBound (n m : ℕ) (forbid123 forbid312 forbid231 : Bool) (i : ℕ) : ℕ :=\n  if (forbid312 = true ∧ 0 < i) ∨ (forbid231 = true ∧ i + 1 < m) then 1\n  else if forbid123 then 2 else n\n\ndef ERZ42Bounds (n m : ℕ) (forbid123 forbid312 forbid231 : Bool) : List ℕ :=\n  List.ofFn (fun i : Fin m => ERZ42PartBound n m forbid123 forbid312 forbid231 i)\n\ndef ERZ42Lengths (n : ℕ) (forbid321 : Bool) : Finset ℕ :=\n  Finset.range ((if forbid321 then min n 2 else n) + 1)\n\ndef ERZ42SkewCoefficient (forbid321 forbid123 forbid312 forbid231 : Bool) (n k : ℕ) : ℕ :=\n  ∑ m ∈ ERZ42Lengths n forbid321,\n    ERZ42WeightedCoefficient (ERZ42Bounds n m forbid123 forbid312 forbid231) n k none",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The convention $S_0=\\{\\varepsilon\\}$ gives $b_{0,0}(\\Pi)=1$ and $b_{0,k}(\\Pi)=0$ when $k>0$.",
+      "id": "boundary-convention",
+      "lean_fragment": "noncomputable def ERZ42Frequency (P : Set (List ℕ)) (n k : ℕ) : ℕ :=\n  {w : List ℕ | w.Perm (List.range' 1 n) ∧\n    (∀ p ∈ P, ¬ ERZ42Occurs p w) ∧\n    w.consecutivePairs.countP (fun pair => decide (pair.2 + 1 < pair.1)) = k}.ncard",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that these coefficients equal $b_{n,k}(\\Pi)$ for all eligible $\\Pi,n,k$.",
+      "id": "proof-obligation",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (P : Set (List ℕ)), (∀ p ∈ P, p.Perm (List.range' 1 3)) → 3 ≤ P.ncard →\n    ∃ Q ∈ ERZ42Bases, (Q : Set (List ℕ)) = P ∧\n      ∀ n k : ℕ, ERZ42Frequency P n k = ERZ42Coefficient Q n k",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4d8010bd26bd879d1232246227e886a015d9c44e",
+  "reading": {
+    "en": {
+      "contribution": "The frozen statement makes that request precise and records the four explicit coefficient branches supplied by the fixed TrureTuring theorem, including the finite, layered, skew, and remaining cases.",
+      "credit": "The open problem is attributed to Sergi Elizalde, Johnny Rivera, Jr., and Yan Zhuang, while the complete formal coefficient theorem is credited to fixed TrureTuring revision b253d330cf4d798996da941c53ba792e34f46e40.",
+      "motivation": "Problem 4.2 asks for the complete big-descent distribution over every forbidden subset of the six length-three classical patterns with at least three members.",
+      "statement": "For each set $\\Pi\\subseteq S_3=\\{123,132,213,231,312,321\\}$ with $|\\Pi|\\ge3$, let $S_n(\\Pi)$ be the permutations of $\\{1,\\ldots,n\\}$ avoiding every member of $\\Pi$ as a classical pattern. For $\\pi=\\pi_1\\cdots\\pi_n$, let\n$$\\operatorname{bdes}(\\pi)=|\\{i:1\\le i<n,\\ \\pi_i>\\pi_{i+1}+1\\}|.$$\nDetermine the full distribution $b_{n,k}(\\Pi)=|\\{\\pi\\in S_n(\\Pi):\\operatorname{bdes}(\\pi)=k\\}|$ for every $n,k\\ge0$.\n\nThe Lean target verifies the following explicit coefficient formula from the fixed TrureTuring solution. Write $[A]$ for the indicator of a condition $A$ and $\\delta_k=[k=0]$. Apply the four cases in the order given.\n\n1. If $123,321\\in\\Pi$, the coefficient is $\\delta_k$ for $n=0,1$ and $2\\delta_k$ for $n=2$. For $n=3$ it is\n$$\\delta_k([132\\notin\\Pi]+[213\\notin\\Pi])+[k=1]([231\\notin\\Pi]+[312\\notin\\Pi]).$$\nFor $n=4$ it is\n$$\\delta_k[132,213\\notin\\Pi]+[k=1][231,312\\notin\\Pi],$$\nwhere both listed patterns must be absent in each indicator. For $n\\ge5$ it is zero.\n\n2. Otherwise, if $231,312\\in\\Pi$, put $\\bar\\Pi=\\{(4-p_1)(4-p_2)(4-p_3):p_1p_2p_3\\in\\Pi\\}$, using one-line notation for the complemented pattern. The coefficient is $\\delta_k\\sum_{j=0}^n C(\\bar\\Pi,n,j)$, where $C$ is defined below.\n\n3. Otherwise, if $132,213\\in\\Pi$, the coefficient is $C(\\Pi,n,k)$.\n\n4. In every remaining case the coefficient is $\\delta_k$ for $n\\le1$, and $2\\delta_k+(n-2)[k=1]$ for $n\\ge2$.\n\nHere is the recurrence defining $C(P,n,k)$. Let $M=\\min(n,2)$ if $321\\in P$, and $M=n$ otherwise. For each $0\\le m\\le M$ and each position $0\\le i<m$, set the bound $b_i$ equal to $1$ if $(312\\in P\\text{ and }i>0)$ or $(231\\in P\\text{ and }i+1<m)$. In all other positions set $b_i=2$ if $123\\in P$, and $b_i=n$ otherwise. If $s$ denotes the previous part, with $s=\\bot$ when there is no previous part, set $e(\\bot,j)=0$ and $e(s,j)=[s+j\\ge3]$ for a positive previous part. For a list of bounds $B$, define\n$$W((),N,K,s)=[N=0\\text{ and }K=0],$$\n$$W((b,B),N,K,s)=\\sum_{\\substack{1\\le j\\le\\min(b,N)\\\\ e(s,j)\\le K}}W(B,N-j,K-e(s,j),j).$$\nThen\n$$C(P,n,k)=\\sum_{m=0}^{M}W((b_0,\\ldots,b_{m-1}),n,k,\\bot).$$\nProve that these coefficients equal $b_{n,k}(\\Pi)$ for all eligible $\\Pi,n,k$.",
+      "title": "Elizalde–Rivera–Zhuang Problem 4.2 on big descents for at least three length-three patterns"
+    },
+    "zh": {
+      "contribution": "冻结题面明确记录了这一要求，并列出固定 TrureTuring 定理提供的四个系数分支，包括有限、分层、偏斜和剩余情形。",
+      "credit": "开放问题归于 Sergi Elizalde、Johnny Rivera, Jr. 与 Yan Zhuang，完整的形式化系数定理归于固定 TrureTuring 提交 b253d330cf4d798996da941c53ba792e34f46e40。",
+      "motivation": "问题 4.2 要求描述六个长度三经典模式中任取至少三个禁用模式时的大下降数完整分布。",
+      "statement": "对于每个满足 $|\\Pi|\\ge3$ 的模式集合 $\\Pi\\subseteq S_3=\\{123,132,213,231,312,321\\}$，令 $S_n(\\Pi)$ 为 $\\{1,\\ldots,n\\}$ 的所有同时避免 $\\Pi$ 中每个经典模式的排列。对 $\\pi=\\pi_1\\cdots\\pi_n$，定义大下降数\n$$\\operatorname{bdes}(\\pi)=|\\{i:1\\le i<n,\\ \\pi_i>\\pi_{i+1}+1\\}|.$$\n求出每个 $n,k\\ge0$ 的完整分布 $b_{n,k}(\\Pi)=|\\{\\pi\\in S_n(\\Pi):\\operatorname{bdes}(\\pi)=k\\}|$。\n\nLean 目标验证固定 TrureTuring 解答中的如下显式系数公式。以 $[A]$ 表示条件 $A$ 的示性函数，记 $\\delta_k=[k=0]$。依次判断以下四种情况。\n\n1. 若 $123,321\\in\\Pi$，则 $n=0,1$ 时系数为 $\\delta_k$，$n=2$ 时为 $2\\delta_k$。当 $n=3$ 时，系数为\n$$\\delta_k([132\\notin\\Pi]+[213\\notin\\Pi])+[k=1]([231\\notin\\Pi]+[312\\notin\\Pi]).$$\n当 $n=4$ 时，系数为\n$$\\delta_k[132,213\\notin\\Pi]+[k=1][231,312\\notin\\Pi],$$\n其中每个示性函数内所列的两个模式均须不属于 $\\Pi$。当 $n\\ge5$ 时，系数为零。\n\n2. 若不满足第一种情况且 $231,312\\in\\Pi$，记补模式集合为 $\\bar\\Pi=\\{(4-p_1)(4-p_2)(4-p_3):p_1p_2p_3\\in\\Pi\\}$，其中补模式用一行记法表示。系数为 $\\delta_k\\sum_{j=0}^n C(\\bar\\Pi,n,j)$，函数 $C$ 定义如下。\n\n3. 若不满足前两种情况且 $132,213\\in\\Pi$，则系数为 $C(\\Pi,n,k)$。\n\n4. 其余情况，当 $n\\le1$ 时系数为 $\\delta_k$，当 $n\\ge2$ 时为 $2\\delta_k+(n-2)[k=1]$。\n\n下面给出 $C(P,n,k)$ 的递推式。若 $321\\in P$，令 $M=\\min(n,2)$，否则令 $M=n$。对每个 $0\\le m\\le M$ 以及每个位置 $0\\le i<m$，当 $(312\\in P\\text{ 且 }i>0)$ 或 $(231\\in P\\text{ 且 }i+1<m)$ 成立时，令上界 $b_i=1$。其余位置若 $123\\in P$ 则令 $b_i=2$，否则令 $b_i=n$。以 $s$ 表示前一部件，无前一部件时记为 $s=\\bot$。定义 $e(\\bot,j)=0$，若前一部件为正整数，则 $e(s,j)=[s+j\\ge3]$。对上界列表 $B$ 定义\n$$W((),N,K,s)=[N=0\\text{ 且 }K=0],$$\n$$W((b,B),N,K,s)=\\sum_{\\substack{1\\le j\\le\\min(b,N)\\\\ e(s,j)\\le K}}W(B,N-j,K-e(s,j),j).$$\n于是\n$$C(P,n,k)=\\sum_{m=0}^{M}W((b_0,\\ldots,b_{m-1}),n,k,\\bot).$$\n证明这些系数对所有符合条件的 $\\Pi,n,k$ 均等于 $b_{n,k}(\\Pi)$。",
+      "title": "Elizalde–Rivera–Zhuang 问题 4.2：至少三个长度三禁用模式下的大下降数分布"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-003924-32BC-ElizaldeRiveraZhuangBigDescentsProblem42",
+  "review_scope": {
+    "boundary_cases": "For every eligible basis the empty permutation contributes once at n = k = 0. The finite table handles lengths zero through four and vanishes from five onward. The layered and skew branches include the empty composition, and the remaining branch separates n ≤ 1.",
+    "correspondence": {
+      "conclusion": "For every natural n and k, the ncard of the permutation fibre with exactly k counted big descents equals the selected explicit coefficient.",
+      "correspondence": "ERZ42Occurs uses a strictly increasing rank assignment and a Sublist occurrence, while ERZ42Frequency uses the same permutation domain, avoidance conjunction, and adjacent-gap predicate as the fixed source theorem.",
+      "definitions": "The frozen README defines classical subsequence avoidance, adjacent drops of at least two, the indicator notation, the four coefficient branches, and the W/C recurrence.",
+      "hypotheses": "Lean quantifies over sets whose members are permutations of List.range' 1 3 and whose set cardinality is at least three, then chooses a representative finite basis.",
+      "reviewer": "site-review-7F-IC_rn0ewhC_07UPn0OQrBTC0_1bCYd-vuhf6Zs3g",
+      "scope": "The target covers every eligible forbidden set and all natural n and k. It gives the complete coefficient array for the distribution requested in Problem 4.2, including the four priority cases and the empty permutation.",
+      "source_statement": "The paper's §4.1 Problem 4.2 asks for the distribution of bdes on Sₙ(Π) for pattern sets Π contained in S₃ with at least three patterns."
+    },
+    "dependencies": "The proof imports Target and the fixed DistributionAssembly module, transfers ERZ42Occurs to NonnestingDefs.Occurs, and invokes problem42_distribution_set at fixed revision b253d330cf4d798996da941c53ba792e34f46e40.",
+    "domains": "The six displayed patterns are permutations of 1,2,3, P is a set of such lists, and n,k are natural numbers. The finite representative is drawn from exactly the six-element catalog.",
+    "nonvacuity": "The hypothesis 3 ≤ P.ncard is retained and the source-domain premise forces each member into the six classical length-three patterns, so the theorem addresses every eligible basis rather than an empty or unrestricted domain.",
+    "preparer": "site-publication-4d8010bd26bd879d1232246227e886a015d9c44e",
+    "reviewer": "site-review-7F-IC_rn0ewhC_07UPn0OQrBTC0_1bCYd-vuhf6Zs3g",
+    "source_sha256": "437dfa684e41e5dcc77cb75125e11a78c231eb1d9a5d122a42825904630a385a",
+    "target_digest": "82822f847506bd5e08a50c0db6dc79549cf716652fea5308c3b246d939434d64"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sergi Elizalde",
+      "Johnny Rivera, Jr.",
+      "Yan Zhuang"
+    ],
+    "locator": "arXiv:2408.15111v2, §4.1, Problem 4.2, printed and PDF p. 27.",
+    "path": "README.md",
+    "prior_credit": "Elizalde, Rivera and Zhuang posed Problem 4.2 after obtaining distributions for all singleton and two-pattern subsets of S₃. The fixed TrureTuring revision b253d330cf4d798996da941c53ba792e34f46e40 supplies the complete coefficient theorem problem42_distribution_set for every eligible basis. The target reproduces this coefficient formula and uses the original pattern domain and big-descent statistic.",
+    "revision": "4d8010bd26bd879d1232246227e886a015d9c44e",
+    "sha256": "437dfa684e41e5dcc77cb75125e11a78c231eb1d9a5d122a42825904630a385a"
+  },
+  "source_digest": "437dfa684e41e5dcc77cb75125e11a78c231eb1d9a5d122a42825904630a385a",
+  "sources": {
+    "README.md": {
+      "sha256": "437dfa684e41e5dcc77cb75125e11a78c231eb1d9a5d122a42825904630a385a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- A classical pattern is realized by a strictly increasing assignment of its ranks\n    whose resulting word occurs as a subsequence. -/\ndef ERZ42Occurs (pattern word : List ℕ) : Prop :=\n  let ranks := pattern.foldr max 0\n  ∃ value : ℕ → ℕ,\n    (∀ i, 1 ≤ i → i < ranks → value i < value (i + 1)) ∧\n    (∀ i, 1 ≤ i → i ≤ ranks → value i ∈ word) ∧\n    (pattern.map value).Sublist word\n\ndef ERZ42Patterns : List (List ℕ) :=\n  [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]\n\n/-- All forbidden sets with at least three distinct length-three patterns. -/\ndef ERZ42Bases : Finset (Finset (List ℕ)) :=\n  ERZ42Patterns.toFinset.powerset.filter (fun P => 3 ≤ P.card)\n\n/-- Patterns in a fixed order for taking their complements. -/\ndef ERZ42PatternList (P : Finset (List ℕ)) : List (List ℕ) :=\n  ERZ42Patterns.filter (fun p => decide (p ∈ P))\n\n/-- Finite table for bases containing both 123 and 321. -/\ndef ERZ42FiniteCoefficient (P : Set (List ℕ)) [DecidablePred (· ∈ P)] (n k : ℕ) : ℕ :=\n  match n with\n  | 0 | 1 => if 0 = k then 1 else 0\n  | 2 => if 0 = k then 2 else 0\n  | 3 =>\n    (if [1,3,2] ∉ P ∧ 0 = k then 1 else 0) +\n    (if [2,1,3] ∉ P ∧ 0 = k then 1 else 0) +\n    (if [2,3,1] ∉ P ∧ 1 = k then 1 else 0) +\n    (if [3,1,2] ∉ P ∧ 1 = k then 1 else 0)\n  | 4 =>\n    (if ([1,3,2] ∉ P ∧ [2,1,3] ∉ P) ∧ 0 = k then 1 else 0) +\n    (if ([2,3,1] ∉ P ∧ [3,1,2] ∉ P) ∧ 1 = k then 1 else 0)\n  | _ => 0\n\n/-- A boundary between adjacent positive block sizes contributes one when their sum is at least three. -/\ndef ERZ42Edge (prev : Option ℕ) (j : ℕ) : ℕ :=\n  match prev with\n  | none => 0\n  | some i => if 3 ≤ i + j then 1 else 0\n\ndef ERZ42Choices (bound n k : ℕ) (prev : Option ℕ) : Finset ℕ :=\n  (Finset.Icc 1 (min bound n)).filter (fun j => ERZ42Edge prev j ≤ k)\n\n/-- Recurrence for compositions with fixed bounds, remaining length and remaining score. -/\ndef ERZ42WeightedCoefficient : List ℕ → ℕ → ℕ → Option ℕ → ℕ\n  | [], n, k, _ => if n = 0 ∧ k = 0 then 1 else 0\n  | bound :: bounds, n, k, prev =>\n      ∑ j ∈ ERZ42Choices bound n k prev,\n        ERZ42WeightedCoefficient bounds (n - j) (k - ERZ42Edge prev j) (some j)\n\ndef ERZ42PartBound (n m : ℕ) (forbid123 forbid312 forbid231 : Bool) (i : ℕ) : ℕ :=\n  if (forbid312 = true ∧ 0 < i) ∨ (forbid231 = true ∧ i + 1 < m) then 1\n  else if forbid123 then 2 else n\n\ndef ERZ42Bounds (n m : ℕ) (forbid123 forbid312 forbid231 : Bool) : List ℕ :=\n  List.ofFn (fun i : Fin m => ERZ42PartBound n m forbid123 forbid312 forbid231 i)\n\ndef ERZ42Lengths (n : ℕ) (forbid321 : Bool) : Finset ℕ :=\n  Finset.range ((if forbid321 then min n 2 else n) + 1)\n\ndef ERZ42SkewCoefficient (forbid321 forbid123 forbid312 forbid231 : Bool) (n k : ℕ) : ℕ :=\n  ∑ m ∈ ERZ42Lengths n forbid321,\n    ERZ42WeightedCoefficient (ERZ42Bounds n m forbid123 forbid312 forbid231) n k none\n\ndef ERZ42Complement (n : ℕ) (p : List ℕ) : List ℕ :=\n  p.map (fun v => n + 1 - v)\n\ndef ERZ42LayeredCoefficient (patterns : List (List ℕ)) (n k : ℕ) : ℕ :=\n  if k = 0 then\n    let cp := patterns.map (ERZ42Complement 3)\n    ∑ j ∈ Finset.range (n + 1),\n      ERZ42SkewCoefficient (cp.contains [3, 2, 1]) (cp.contains [1, 2, 3])\n        (cp.contains [3, 1, 2]) (cp.contains [2, 3, 1]) n j\n  else 0\n\ndef ERZ42RemainingFrequency (n k : ℕ) : ℕ := if k = 0 then 2 else if k = 1 then n - 2 else 0\n\n/-- The remaining bases have the same distribution. -/\ndef ERZ42RemainingCoefficient (n k : ℕ) : ℕ :=\n  if n ≤ 1 then if k = 0 then 1 else 0\n  else ERZ42RemainingFrequency n k\n\n/-- Explicit coefficient for each eligible basis, in the stated priority order. -/\ndef ERZ42Coefficient (P : Finset (List ℕ)) (n k : ℕ) : ℕ :=\n  if [1, 2, 3] ∈ P ∧ [3, 2, 1] ∈ P then ERZ42FiniteCoefficient (P : Set (List ℕ)) n k\n  else if [2, 3, 1] ∈ P ∧ [3, 1, 2] ∈ P then ERZ42LayeredCoefficient (ERZ42PatternList P) n k\n  else if [1, 3, 2] ∈ P ∧ [2, 1, 3] ∈ P then\n    ERZ42SkewCoefficient (decide ([3, 2, 1] ∈ P)) (decide ([1, 2, 3] ∈ P))\n      (decide ([3, 1, 2] ∈ P)) (decide ([2, 3, 1] ∈ P)) n k\n  else ERZ42RemainingCoefficient n k\n\n/-- The number of avoiders having exactly k adjacent descending gaps of size at least two. -/\nnoncomputable def ERZ42Frequency (P : Set (List ℕ)) (n k : ℕ) : ℕ :=\n  {w : List ℕ | w.Perm (List.range' 1 n) ∧\n    (∀ p ∈ P, ¬ ERZ42Occurs p w) ∧\n    w.consecutivePairs.countP (fun pair => decide (pair.2 + 1 < pair.1)) = k}.ncard\n\n/-- Elizalde, Rivera and Zhuang, Problem 4.2, in explicit coefficient form. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (P : Set (List ℕ)), (∀ p ∈ P, p.Perm (List.range' 1 3)) → 3 ≤ P.ncard →\n    ∃ Q ∈ ERZ42Bases, (Q : Set (List ℕ)) = P ∧\n      ∀ n k : ℕ, ERZ42Frequency P n k = ERZ42Coefficient Q n k\n",
+    "state": "preparing",
+    "target_digest": "82822f847506bd5e08a50c0db6dc79549cf716652fea5308c3b246d939434d64"
+  },
+  "target_id": "proposition"
+}
