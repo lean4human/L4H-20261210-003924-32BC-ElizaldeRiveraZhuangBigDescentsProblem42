@@ -37,7 +37,12 @@ theorem wishpool_solution : wishpool_target_prop := by
         rfl'
     · simp only [caseLCoefficient, ERZ42LayeredCoefficient, if_neg hk]
   by_cases hC : [1, 3, 2] ∈ Q ∧ [2, 1, 3] ∈ Q
-  · simp only [ERZ42Coefficient, problem42Coefficient, problem42Case, hF, hL, hC,
-      if_false, if_true] <;> rfl
+  · simp only [ERZ42Coefficient, problem42Coefficient, problem42Case,
+      if_neg hF, if_neg hL, if_pos hC]
+    unfold caseCCoefficient ERZ42SkewCoefficient
+    refine Finset.sum_congr ?_ ?_
+    · rfl'
+    · intro m _
+      rfl'
   · simp only [ERZ42Coefficient, problem42Coefficient, problem42Case, hF, hL, hC,
       if_false] <;> rfl
